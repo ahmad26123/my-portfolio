@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-const CHARLIE_BASE_IMAGE = "/charlie/base.png";
-const CHARLIE_HEAD_IMAGE = "/charlie/head.png";
+const CHARLIE_BASE_IMAGE = `${import.meta.env.BASE_URL}charlie/base.png`;
+const CHARLIE_HEAD_IMAGE = `${import.meta.env.BASE_URL}charlie/head.png`;
 
 const IMG_W = 1006;
 const IMG_H = 992;
