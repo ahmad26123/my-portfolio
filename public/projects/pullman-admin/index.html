@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pullman Transport System — Demo (Ahmad Alkhuder)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            deepSpace: '#080B14',
+            midnightBlue: '#111A2B',
+            electricViolet: '#7465FF',
+            cyberBlue: '#38BDF8',
+            neonMint: '#43E6C1',
+            cloudWhite: '#E8EDF7',
+            pullmanOrange: '#FF6B00'
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-deepSpace text-cloudWhite p-4 sm:p-8">
+  <div class="max-w-7xl mx-auto">
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-electricViolet/20 mb-8 gap-4">
+      <div>
+        <a href="../../index.html" class="text-xs font-mono text-cyberBlue hover:underline mb-1 inline-block">&larr; Back to Portfolio</a>
+        <h1 class="text-2xl sm:text-3xl font-bold font-display text-pullmanOrange">Pullman Transport System</h1>
+        <p class="text-xs font-mono text-cloudWhite/60 mt-1">Admin Dashboard & Secretary Booking Desk Simulation (Express + MongoDB backend models)</p>
+      </div>
+      <div class="flex items-center gap-2 bg-midnightBlue p-1.5 rounded-xl border border-electricViolet/30">
+        <span class="text-xs font-mono px-2 text-cloudWhite/60">Workspace:</span>
+        <button onclick="setWorkspace('secretary')" id="btnSec" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-pullmanOrange text-white transition-all">Secretary Desk</button>
+        <button onclick="setWorkspace('admin')" id="btnAdm" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-cloudWhite/70 hover:text-white transition-all">Admin Overview</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Secretary Booking Desk / Seat Map -->
+      <div class="lg:col-span-2 bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl backdrop-blur-md space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold">Trip: Damascus &rarr; Aleppo (Bus #102)</h2>
+          <span class="px-3 py-1 rounded bg-pullmanOrange/20 text-pullmanOrange text-xs font-mono font-semibold">Today 14:00</span>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-mono text-cloudWhite/60 mb-3 uppercase tracking-wider">Select Seat (Interactive 32-Seat Map)</h3>
+          <div id="seatMap" class="grid grid-cols-4 gap-3 max-w-md mx-auto bg-deepSpace p-6 rounded-xl border border-electricViolet/20">
+            <!-- Dynamic Seats rendered by JS -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-electricViolet/20 text-xs font-mono">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500"></span> Available</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-pullmanOrange"></span> Selected</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-500/30 border border-red-500"></span> Reserved</span>
+          </div>
+          <div id="selectedSeatInfo" class="text-cyberBlue font-bold">No seat selected</div>
+        </div>
+      </div>
+
+      <!-- Booking Form & Passengers -->
+      <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl backdrop-blur-md space-y-6">
+        <h3 class="font-display font-bold text-lg">Confirm Booking</h3>
+        
+        <form onsubmit="confirmBooking(event)" class="space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Passenger Full Name</label>
+            <input type="text" id="pName" required class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white text-xs focus:outline-none focus:border-pullmanOrange">
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Phone Number</label>
+            <input type="text" id="pPhone" required class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white text-xs focus:outline-none focus:border-pullmanOrange" placeholder="+963 ...">
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Payment Method</label>
+            <select id="pPay" class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white text-xs focus:outline-none">
+              <option value="cash">Cash at Office</option>
+              <option value="transfer">E-Wallet Transfer</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-pullmanOrange text-white font-semibold text-xs font-mono shadow-lg hover:opacity-90 transition-all">
+            Confirm & Print Ticket
+          </button>
+        </form>
+
+        <div class="pt-6 border-t border-electricViolet/20">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-pullmanOrange mb-3">Recent Bookings</h4>
+          <div id="bookingsList" class="space-y-2 text-xs font-mono text-cloudWhite/80 max-h-36 overflow-y-auto">
+            <div class="p-2 rounded bg-deepSpace border border-electricViolet/10 flex justify-between">
+              <span>Seat 04 - Ahmad A.</span>
+              <span class="text-emerald-400">Confirmed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedSeat = null;
+    let seats = Array.from({length: 32}, (_, i) => ({
+      number: i + 1,
+      status: [3, 7, 12, 18].includes(i+1) ? 'reserved' : 'available'
+    }));
+    let bookings = [{ seat: 4, name: 'Ahmad Alkhuder', phone: '+963 933 000000', status: 'confirmed' }];
+
+    function renderSeats() {
+      const container = document.getElementById('seatMap');
+      container.innerHTML = seats.map(s => {
+        let bg = 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20';
+        if (s.status === 'reserved') bg = 'bg-red-500/20 border-red-500/40 text-red-400 cursor-not-allowed';
+        if (selectedSeat === s.number) bg = 'bg-pullmanOrange border-pullmanOrange text-white shadow-lg';
+        
+        return `
+          <button type="button" onclick="selectSeat(${s.number}, '${s.status}')" class="p-3 rounded-lg border text-xs font-mono font-bold transition-all flex items-center justify-center ${bg}">
+            ${s.number < 10 ? '0'+s.number : s.number}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSeat(num, status) {
+      if (status === 'reserved') {
+        alert('Seat ' + num + ' is already reserved.');
+        return;
+      }
+      selectedSeat = num;
+      document.getElementById('selectedSeatInfo').textContent = 'Selected Seat: #' + num;
+      renderSeats();
+    }
+
+    function confirmBooking(e) {
+      e.preventDefault();
+      if (!selectedSeat) {
+        alert('Please select an available seat from the map.');
+        return;
+      }
+      const name = document.getElementById('pName').value;
+      const phone = document.getElementById('pPhone').value;
+
+      seats.find(s => s.number === selectedSeat).status = 'reserved';
+      bookings.unshift({ seat: selectedSeat, name, phone, status: 'confirmed' });
+      
+      selectedSeat = null;
+      document.getElementById('selectedSeatInfo').textContent = 'No seat selected';
+      document.getElementById('pName').value = '';
+      document.getElementById('pPhone').value = '';
+      renderSeats();
+      renderBookings();
+      alert('Booking confirmed successfully for Seat #' + bookings[0].seat);
+    }
+
+    function renderBookings() {
+      document.getElementById('bookingsList').innerHTML = bookings.map(b => `
+        <div class="p-2 rounded bg-deepSpace border border-electricViolet/10 flex justify-between">
+          <span>Seat ${b.seat < 10 ? '0'+b.seat : b.seat} - ${b.name}</span>
+          <span class="text-emerald-400">Confirmed</span>
+        </div>
+      `).join('');
+    }
+
+    function setWorkspace(mode) {
+      document.getElementById('btnSec').className = mode === 'secretary' ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-pullmanOrange text-white transition-all' : 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-cloudWhite/70 hover:text-white transition-all';
+      document.getElementById('btnAdm').className = mode === 'admin' ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-pullmanOrange text-white transition-all' : 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-cloudWhite/70 hover:text-white transition-all';
+    }
+
+    renderSeats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baccalaureate Institute Management System — Demo (Ahmad Alkhuder)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            deepSpace: '#080B14',
+            midnightBlue: '#111A2B',
+            electricViolet: '#7465FF',
+            cyberBlue: '#38BDF8',
+            neonMint: '#43E6C1',
+            cloudWhite: '#E8EDF7',
+            instituteBlue: '#1E3A8A'
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-deepSpace text-cloudWhite p-4 sm:p-8">
+  <div class="max-w-7xl mx-auto">
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-electricViolet/20 mb-8 gap-4">
+      <div>
+        <a href="../../index.html" class="text-xs font-mono text-cyberBlue hover:underline mb-1 inline-block">&larr; Back to Portfolio</a>
+        <h1 class="text-2xl sm:text-3xl font-bold font-display text-cyberBlue">Baccalaureate Institute Management</h1>
+        <p class="text-xs font-mono text-cloudWhite/60 mt-1">Multi-Role Educational Administration Portal (Admin, Secretary, Teacher, Student, Parent)</p>
+      </div>
+      <div class="flex items-center gap-2 bg-midnightBlue p-1.5 rounded-xl border border-electricViolet/30 text-xs font-mono">
+        <span class="text-cloudWhite/60 px-2">Role:</span>
+        <select onchange="changeRole(this.value)" class="bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-1.5 text-cyberBlue font-bold focus:outline-none">
+          <option value="admin">Administrator</option>
+          <option value="secretary">Secretary</option>
+          <option value="teacher">Teacher</option>
+          <option value="student">Student</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="bg-midnightBlue/70 border border-electricViolet/20 p-4 rounded-2xl backdrop-blur-md space-y-2 h-fit">
+        <button onclick="switchTab('students')" id="tabStudents" class="w-full text-left px-4 py-3 rounded-xl bg-electricViolet/20 text-cyberBlue text-xs font-mono font-semibold">👨‍🎓 Students Management</button>
+        <button onclick="switchTab('teachers')" id="tabTeachers" class="w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold">👩‍🏫 Teachers & Staff</button>
+        <button onclick="switchTab('evaluations')" id="tabEvaluations" class="w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold">📝 Academic Evaluations</button>
+        <button onclick="switchTab('invoices')" id="tabInvoices" class="w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold">💳 Finance & Invoices</button>
+      </div>
+
+      <div class="md:col-span-3 space-y-6">
+        <div id="contentStudents" class="space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-lg">Students Directory</h3>
+              <button onclick="alert('Simulated: Student record added')" class="px-3 py-1.5 rounded-lg bg-electricViolet text-white text-xs font-mono">Add Student</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr class="border-b border-electricViolet/20 text-cloudWhite/60">
+                    <th class="pb-3">Name</th>
+                    <th class="pb-3">Section</th>
+                    <th class="pb-3">Status</th>
+                    <th class="pb-3 text-right">Average</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-electricViolet/10">
+                  <tr>
+                    <td class="py-3 font-bold">Mohammad Al-Ali</td>
+                    <td class="py-3">Scientific Baccalaureate</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Active</span></td>
+                    <td class="py-3 text-right text-neonMint font-bold">94.5%</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 font-bold">Fatima Omar</td>
+                    <td class="py-3">Literary Baccalaureate</td>
+                    <td class="py-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Active</span></td>
+                    <td class="py-3 text-right text-neonMint font-bold">91.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="contentTeachers" class="hidden space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <h3 class="font-display font-bold text-lg mb-4">Faculty Teachers</h3>
+            <div class="space-y-3 text-xs font-mono">
+              <div class="p-3 rounded-xl bg-deepSpace border border-electricViolet/10 flex justify-between">
+                <span>Dr. Samer Khateeb - Mathematics</span>
+                <span class="text-cyberBlue">Full-Time</span>
+              </div>
+              <div class="p-3 rounded-xl bg-deepSpace border border-electricViolet/10 flex justify-between">
+                <span>Prof. Lina Barakat - Physics</span>
+                <span class="text-cyberBlue">Part-Time</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="contentEvaluations" class="hidden space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <h3 class="font-display font-bold text-lg mb-4">Exam & Quiz Evaluations</h3>
+            <p class="text-xs font-mono text-cloudWhite/70">Recording monthly grades and assessment metrics.</p>
+          </div>
+        </div>
+
+        <div id="contentInvoices" class="hidden space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <h3 class="font-display font-bold text-lg mb-4">Tuition & Fee Invoices</h3>
+            <div class="p-3 rounded-xl bg-deepSpace border border-electricViolet/10 flex justify-between text-xs font-mono">
+              <span>Invoice #INV-2026-01 (Mohammad Al-Ali)</span>
+              <span class="text-emerald-400">Paid ($300)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function changeRole(role) {
+      alert('Switched active role view to: ' + role.toUpperCase());
+    }
+    function switchTab(tab) {
+      ['Students', 'Teachers', 'Evaluations', 'Invoices'].forEach(t => {
+        document.getElementById('content' + t).classList.add('hidden');
+        document.getElementById('tab' + t).className = 'w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold';
+      });
+      document.getElementById('content' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+      document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).className = 'w-full text-left px-4 py-3 rounded-xl bg-electricViolet/20 text-cyberBlue text-xs font-mono font-semibold';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+!.env.example
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+Ahmad_Alkhuder_Portfolio_Handoff_PI.md
+task1/Portfolio_Redesign_Pi_Handoff_v1.md

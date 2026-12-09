@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Manager — Demo (Ahmad Alkhuder)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            deepSpace: '#080B14',
+            midnightBlue: '#111A2B',
+            electricViolet: '#7465FF',
+            cyberBlue: '#38BDF8',
+            neonMint: '#43E6C1',
+            cloudWhite: '#E8EDF7'
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-deepSpace text-cloudWhite p-4 sm:p-8">
+  <div class="max-w-7xl mx-auto">
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-electricViolet/20 mb-8 gap-4">
+      <div>
+        <a href="../../index.html" class="text-xs font-mono text-cyberBlue hover:underline mb-1 inline-block">&larr; Back to Portfolio</a>
+        <h1 class="text-2xl sm:text-3xl font-bold font-display text-neonMint">Library Manager</h1>
+        <p class="text-xs font-mono text-cloudWhite/60 mt-1">Book Catalog, Author Relations & Borrowing/Return Workflow Simulation</p>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="bg-midnightBlue/70 border border-electricViolet/20 p-4 rounded-2xl backdrop-blur-md space-y-2 h-fit">
+        <button onclick="switchTab('books')" id="tabBooks" class="w-full text-left px-4 py-3 rounded-xl bg-electricViolet/20 text-cyberBlue text-xs font-mono font-semibold">📚 Books Catalog</button>
+        <button onclick="switchTab('authors')" id="tabAuthors" class="w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold">✍️ Authors Directory</button>
+        <button onclick="switchTab('borrow')" id="tabBorrow" class="w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold">🔄 Borrow & Return Desk</button>
+      </div>
+
+      <div class="md:col-span-3 space-y-6">
+        <div id="contentBooks" class="space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-lg">Books Inventory</h3>
+              <button onclick="alert('Simulated: Book added to catalog')" class="px-3 py-1.5 rounded-lg bg-electricViolet text-white text-xs font-mono">Add Book</button>
+            </div>
+            <div class="space-y-3 text-xs font-mono">
+              <div class="p-4 rounded-xl bg-deepSpace border border-electricViolet/20 flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-cyberBlue text-sm">Clean Code: A Handbook of Agile Software Craftsmanship</div>
+                  <div class="text-cloudWhite/60 text-[10px] mt-1">Author: Robert C. Martin | Copies: 3 Available</div>
+                </div>
+                <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">In Stock</span>
+              </div>
+              <div class="p-4 rounded-xl bg-deepSpace border border-electricViolet/20 flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-cyberBlue text-sm">Design Patterns: Elements of Reusable Object-Oriented Software</div>
+                  <div class="text-cloudWhite/60 text-[10px] mt-1">Author: Erich Gamma | Copies: 1 Available</div>
+                </div>
+                <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">In Stock</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="contentAuthors" class="hidden space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <h3 class="font-display font-bold text-lg mb-4">Authors</h3>
+            <div class="space-y-3 text-xs font-mono">
+              <div class="p-3 rounded-xl bg-deepSpace border border-electricViolet/10 flex justify-between">
+                <span>Robert C. Martin (Uncle Bob)</span>
+                <span class="text-neonMint">2 Books Listed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="contentBorrow" class="hidden space-y-6">
+          <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl">
+            <h3 class="font-display font-bold text-lg mb-4">Borrowing Records</h3>
+            <div class="p-3 rounded-xl bg-deepSpace border border-electricViolet/10 flex justify-between text-xs font-mono">
+              <span>Clean Code &rarr; Borrowed by Ahmad A. (Due: 15 Mar 2026)</span>
+              <span class="text-amber-300">Active Loan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      ['Books', 'Authors', 'Borrow'].forEach(t => {
+        document.getElementById('content' + t).classList.add('hidden');
+        document.getElementById('tab' + t).className = 'w-full text-left px-4 py-3 rounded-xl hover:bg-electricViolet/10 text-cloudWhite/80 text-xs font-mono font-semibold';
+      });
+      document.getElementById('content' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+      document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).className = 'w-full text-left px-4 py-3 rounded-xl bg-electricViolet/20 text-cyberBlue text-xs font-mono font-semibold';
+    }
+  </script>
+</body>
+</html>

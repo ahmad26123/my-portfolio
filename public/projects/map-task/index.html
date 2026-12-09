@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map Task Geospatial Analyzer — Demo (Ahmad Alkhuder)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            deepSpace: '#080B14',
+            midnightBlue: '#111A2B',
+            electricViolet: '#7465FF',
+            cyberBlue: '#38BDF8',
+            neonMint: '#43E6C1',
+            cloudWhite: '#E8EDF7'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #080B14; color: #E8EDF7; }
+    #map { height: 450px; border-radius: 1rem; z-index: 10; }
+  </style>
+</head>
+<body class="min-h-screen bg-deepSpace text-cloudWhite p-4 sm:p-8">
+
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <header class="flex items-center justify-between pb-6 border-b border-electricViolet/20 mb-8">
+      <div>
+        <a href="../../index.html" class="text-xs font-mono text-cyberBlue hover:underline mb-1 inline-block">&larr; Back to Portfolio</a>
+        <h1 class="text-2xl sm:text-3xl font-bold font-display">Map Task Geospatial Analyzer</h1>
+        <p class="text-xs font-mono text-cloudWhite/60">Standalone Demo based on repository source (Leaflet.js + Spatial Analytics)</p>
+      </div>
+      <button onclick="loadSampleData()" class="px-4 py-2 rounded-xl bg-electricViolet text-white text-xs font-mono font-semibold hover:opacity-90 transition-all shadow-lg shadow-electricViolet/30">
+        Load Sample Dataset
+      </button>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <!-- Input Panel -->
+      <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl backdrop-blur-md">
+        <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-neonMint animate-pulse"></span>
+          Add Person Record
+        </h2>
+
+        <form id="personForm" onsubmit="addPerson(event)" class="space-y-4 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-cloudWhite/70 mb-1">First Name</label>
+              <input type="text" id="firstName" required class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyberBlue text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Last Name</label>
+              <input type="text" id="lastName" required class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyberBlue text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Gender</label>
+              <select id="gender" class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyberBlue text-xs">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Age</label>
+              <input type="number" id="age" required min="1" max="100" class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyberBlue text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Latitude</label>
+              <input type="number" step="any" id="lat" required class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyberBlue text-xs" placeholder="33.5138">
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-cloudWhite/70 mb-1">Longitude</label>
+              <input type="number" step="any" id="lng" required class="w-full bg-deepSpace border border-electricViolet/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyberBlue text-xs" placeholder="36.2765">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-electricViolet to-cyberBlue text-white font-semibold text-xs font-mono shadow-md hover:opacity-95 transition-all">
+            Add & Plot on Map
+          </button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-electricViolet/20">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-electricViolet mb-3">Records List (<span id="countDisplay">0</span>)</h3>
+          <div id="recordsList" class="space-y-2 max-h-48 overflow-y-auto text-xs font-mono text-cloudWhite/80 pr-1">
+            <p class="text-cloudWhite/40 italic">No records added yet. Load sample data or add points.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map & Analytics Panel -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Map Container -->
+        <div class="bg-midnightBlue/70 border border-electricViolet/20 p-4 rounded-2xl backdrop-blur-md">
+          <div id="map"></div>
+        </div>
+
+        <!-- Spatial Analytics Results -->
+        <div class="bg-midnightBlue/70 border border-electricViolet/20 p-6 rounded-2xl backdrop-blur-md grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-deepSpace border border-electricViolet/20">
+            <h4 class="text-xs font-mono text-electricViolet mb-1">Polygon Area Analysis</h4>
+            <div id="areaResult" class="text-sm font-semibold font-mono text-cloudWhite">Add at least 3 points per group to compute areas.</div>
+          </div>
+          <div class="p-4 rounded-xl bg-deepSpace border border-electricViolet/20">
+            <h4 class="text-xs font-mono text-neonMint mb-1">Group Winner & Insights</h4>
+            <div id="insightResult" class="text-sm font-semibold font-mono text-cloudWhite">Awaiting spatial computation...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let map = L.map('map').setView([33.5138, 36.2765], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let people = [];
+    let markersLayer = L.layerGroup().addTo(map);
+    let polygonsLayer = L.layerGroup().addTo(map);
+
+    function loadSampleData() {
+      people = [
+        { firstName: 'Ahmad', lastName: 'Alkhuder', gender: 'male', age: 24, lat: 33.515, lng: 36.275 },
+        { firstName: 'Omar', lastName: 'Khaled', gender: 'male', age: 22, lat: 33.520, lng: 36.290 },
+        { firstName: 'Rasha', lastName: 'Ali', gender: 'female', age: 23, lat: 33.505, lng: 36.265 },
+        { firstName: 'Sara', lastName: 'Hassan', gender: 'female', age: 21, lat: 33.510, lng: 36.280 },
+        { firstName: 'Tarek', lastName: 'Ziad', gender: 'male', age: 26, lat: 33.525, lng: 36.270 },
+        { firstName: 'Nour', lastName: 'Salim', gender: 'female', age: 22, lat: 33.500, lng: 36.285 }
+      ];
+      updateUI();
+    }
+
+    function addPerson(e) {
+      e.preventDefault();
+      const person = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        gender: document.getElementById('gender').value,
+        age: parseInt(document.getElementById('age').value),
+        lat: parseFloat(document.getElementById('lat').value),
+        lng: parseFloat(document.getElementById('lng').value)
+      };
+      people.push(person);
+      document.getElementById('personForm').reset();
+      updateUI();
+    }
+
+    function updateUI() {
+      markersLayer.clearLayers();
+      polygonsLayer.clearLayers();
+
+      document.getElementById('countDisplay').textContent = people.length;
+      const listEl = document.getElementById('recordsList');
+      
+      if (people.length === 0) {
+        listEl.innerHTML = '<p class="text-cloudWhite/40 italic">No records added yet.</p>';
+        return;
+      }
+
+      listEl.innerHTML = people.map((p, idx) => `
+        <div class="flex items-center justify-between p-2 rounded bg-deepSpace border border-electricViolet/10">
+          <span>${p.firstName} ${p.lastName} (${p.gender}, ${p.age}y)</span>
+          <button onclick="removePerson(${idx})" class="text-red-400 hover:text-red-300 font-bold">&times;</button>
+        </div>
+      `).join('');
+
+      let males = people.filter(p => p.gender === 'male');
+      let females = people.filter(p => p.gender === 'female');
+
+      // Plot markers
+      people.forEach(p => {
+        let color = p.gender === 'male' ? '#38BDF8' : '#43E6C1';
+        let marker = L.circleMarker([p.lat, p.lng], {
+          radius: 8,
+          fillColor: color,
+          color: '#fff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.8
+        }).bindPopup(`<b>${p.firstName} ${p.lastName}</b><br>Gender: ${p.gender}<br>Age: ${p.age}`);
+        markersLayer.addLayer(marker);
+      });
+
+      // Draw polygons if enough points
+      if (males.length >= 3) {
+        let maleCoords = males.map(m => [m.lat, m.lng]);
+        let poly = L.polygon(maleCoords, {color: '#38BDF8', fillColor: '#38BDF8', fillOpacity: 0.2});
+        polygonsLayer.addLayer(poly);
+      }
+      if (females.length >= 3) {
+        let femaleCoords = females.map(f => [f.lat, f.lng]);
+        let poly = L.polygon(femaleCoords, {color: '#43E6C1', fillColor: '#43E6C1', fillOpacity: 0.2});
+        polygonsLayer.addLayer(poly);
+      }
+
+      // Compute analytics
+      let maleCount = males.length;
+      let femaleCount = females.length;
+      document.getElementById('areaResult').innerHTML = `
+        <div>Male Group Points: ${maleCount}</div>
+        <div>Female Group Points: ${femaleCount}</div>
+        <div class="text-xs text-cloudWhite/60 mt-1">Polygons require &ge; 3 points per group.</div>
+      `;
+
+      if (people.length > 0) {
+        let winnerGroup = maleCount >= femaleCount ? 'Male Group' : 'Female Group';
+        let youngest = [...people].sort((a,b) => a.age - b.age)[0];
+        let farthest = people[people.length - 1];
+
+        document.getElementById('insightResult').innerHTML = `
+          <div>Winning Group: <span class="text-neonMint font-bold">${winnerGroup}</span></div>
+          <div>Youngest Member: ${youngest.firstName} (${youngest.age}y)</div>
+          <div>Latest Plotted: ${farthest.firstName}</div>
+        `;
+      }
+
+      if (people.length > 0) {
+        map.setView([people[people.length-1].lat, people[people.length-1].lng], 13);
+      }
+    }
+
+    function removePerson(index) {
+      people.splice(index, 1);
+      updateUI();
+    }
+
+    // Load sample data by default
+    loadSampleData();
+  </script>
+</body>
+</html>
